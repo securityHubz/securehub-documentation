@@ -81,8 +81,9 @@ services:
     ports:
       - "127.0.0.1:5432:5432"          # localhost only, not exposed to the network
     volumes:
-      # Check the official image documentation for the data directory of the chosen major version.
-      - postgres-data:/var/lib/postgresql/data
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql (PGDATA=/var/lib/postgresql/18/docker).
+      # A volume at the old /var/lib/postgresql/data path makes the 18+ image refuse to start.
+      - postgres-data:/var/lib/postgresql
       - ./postgres/init:/docker-entrypoint-initdb.d:ro   # creates least-privilege roles (no secrets in scripts)
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -154,8 +155,8 @@ EOSQL
 ## 6. API Container Image Guidelines (Proposed)
 
 ```dockerfile
-# securehub-api/Dockerfile (illustrative; .NET version per OD-13; project path is a placeholder)
-ARG DOTNET_VERSION=<LTS_VERSION>
+# securehub-api/Dockerfile (illustrative; .NET 10 LTS per AD-11; project path is a placeholder)
+ARG DOTNET_VERSION=10.0
 
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
 WORKDIR /src
@@ -176,7 +177,7 @@ ENTRYPOINT ["dotnet", "<API_ASSEMBLY>.dll"]
 | Run as non-root (`USER $APP_UID`, provided by Microsoft .NET images) | Limits impact of a container compromise |
 | `.dockerignore` excluding `.env`, `bin/`, `obj/`, `.git/` | Prevents secrets and junk from entering the build context |
 | No secrets in `ARG`, `ENV`, or copied files | Image layers are inspectable by anyone with the image |
-| Pin base image versions (and later digests) | Reproducible builds; controlled updates |
+| Pin base image versions (and later digests) | Reproducible builds; controlled updates. The `10.0` tags follow .NET 10 patch releases, matching the update policy in [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline). |
 | Scan images for vulnerabilities | Detect vulnerable OS and runtime packages ([OD-18](../architecture/high-level-architecture.md#open-decisions)) |
 
 ## 7. Common Commands

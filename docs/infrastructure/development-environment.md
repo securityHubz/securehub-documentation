@@ -4,7 +4,7 @@
 
 | Document status | Implementation status | Last reviewed |
 |-----------------|-----------------------|---------------|
-| Draft | Planned. Tooling is decided; versions are open ([OD-13](../architecture/high-level-architecture.md#open-decisions)). | 2026-11-28 |
+| Draft | Planned. Tooling and versions decided ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)); nothing installed by the project yet. | 2026-11-28 |
 
 ---
 
@@ -29,10 +29,12 @@ This document describes the tools, accounts, and local configuration needed to w
 | **SonarQube for IDE** (VS Code extension) | Real-time detection of bugs, code smells, and security issues while coding | Current stable |
 | **Postman** | Manual and scripted API and OAuth testing | Current stable |
 | **Docker** with **Docker Compose** (v2, `docker compose`) | Runs PostgreSQL and the API locally | Current stable |
-| **Node.js** and a package manager | React + TypeScript frontends | Current LTS ([OD-13](../architecture/high-level-architecture.md#open-decisions)) |
-| **.NET SDK** | ASP.NET Core Web API | Current LTS ([OD-13](../architecture/high-level-architecture.md#open-decisions)) |
-| **Auth0 account** | Development tenant | n/a |
-| `psql` or another PostgreSQL client (optional) | Inspecting the local database | Matching the server major version |
+| **Node.js** with its bundled **npm** | React + TypeScript + Vite frontends | Node.js 26 LTS ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline) lists exact versions) |
+| **.NET SDK** | ASP.NET Core Web API | .NET 10 LTS ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)) |
+| **Auth0 account** | Development tenant ([AD-10](../architecture/high-level-architecture.md#ad-10-one-auth0-development-tenant)) | n/a |
+| `psql` or another PostgreSQL client (optional) | Inspecting the local database | 18, matching the server ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)). An older client connects but warns that some features may not work. |
+
+Exact versions, support dates, and how each repository pins them are recorded once, in [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline). Check for newer patch releases immediately before installing.
 
 ### Recommended VS Code extensions (proposed)
 
@@ -40,7 +42,7 @@ This document describes the tools, accounts, and local configuration needed to w
 |-----------|---------|
 | SonarQube for IDE | Static analysis (required) |
 | C# Dev Kit | C# and .NET development |
-| ESLint and Prettier | TypeScript linting and formatting |
+| oxlint and Prettier | TypeScript linting and formatting. ESLint is not used for now because `typescript-eslint` does not yet support TypeScript 7 ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)). |
 | Docker / Container Tools | Compose and container management |
 | A Mermaid-capable Markdown preview | Viewing documentation diagrams |
 | EditorConfig | Consistent whitespace across repositories |
@@ -64,7 +66,7 @@ The proposed Docker Compose file in `securehub-infrastructure` uses relative pat
 
 ## 5. Auth0 Development Tenant (Planned)
 
-Use a **dedicated development tenant**. Never develop against a production tenant ([OD-12](../architecture/high-level-architecture.md#open-decisions)).
+SecureHub uses **one dedicated development tenant** ([AD-10](../architecture/high-level-architecture.md#ad-10-one-auth0-development-tenant)). Never develop against a production tenant. Test and production tenants come later ([OD-12](../architecture/high-level-architecture.md#open-decisions)).
 
 Setup checklist (performed in the Auth0 dashboard; configuration as code is a future option, see [Deployment](deployment.md)):
 
@@ -106,7 +108,8 @@ Port **5000 is deliberately avoided**: on macOS 12 and later the AirPlay Receive
 
 ```dotenv
 # securehub-infrastructure/.env.example - copy to .env and fill in locally. Never commit .env.
-POSTGRES_IMAGE_TAG=
+# PostgreSQL version from AD-11 (decision register)
+POSTGRES_IMAGE_TAG=18.7
 POSTGRES_DB=securehub
 POSTGRES_USER=
 POSTGRES_PASSWORD=
@@ -138,17 +141,19 @@ Cors__AllowedOrigins__3=http://localhost:3003
 
 ASP.NET Core maps `__` in environment variable names to the `:` configuration separator, and numeric segments to array indexes.
 
-**Frontend `.env.example` (proposed; variable prefix depends on the build tool, [OD-13](../architecture/high-level-architecture.md#open-decisions))**
+**Frontend `.env.example` (proposed; Vite, [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline))**
 
 ```dotenv
-# securehub-hr-app/.env.example
-AUTH0_DOMAIN=
-AUTH0_CLIENT_ID=
-AUTH0_AUDIENCE=
-API_BASE_URL=http://localhost:5080
+# securehub-hr-app/.env.example - copy to .env.local and fill in locally. Never commit it.
+VITE_AUTH0_DOMAIN=
+VITE_AUTH0_CLIENT_ID=
+VITE_AUTH0_AUDIENCE=
+VITE_API_BASE_URL=http://localhost:5080
 ```
 
-> Frontend variables are compiled into the JavaScript bundle and are **public**. Never put a secret in a frontend environment variable.
+Vite exposes to browser code only the variables prefixed `VITE_`, through `import.meta.env`. Variables without the prefix are not available in the app.
+
+> Frontend variables are compiled into the JavaScript bundle and are **public**. The `VITE_` prefix marks a value as safe to publish, so never give a secret that prefix or put it in a frontend `.env` file.
 
 **`.gitignore` entries (every repository)**
 

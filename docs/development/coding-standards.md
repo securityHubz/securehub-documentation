@@ -4,7 +4,7 @@
 
 | Document status | Implementation status | Last reviewed |
 |-----------------|-----------------------|---------------|
-| Draft | **Proposed**. Tooling choices depend on [OD-13](../architecture/high-level-architecture.md#open-decisions). | 2026-11-28 |
+| Draft | **Proposed**. Versions and build tooling are decided ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)). Linters and test frameworks are confirmed when the first code is written. | 2026-11-28 |
 
 ---
 
@@ -43,8 +43,10 @@ Security-specific rules are in [Secure Coding](../security/secure-coding.md) and
 | Structure | Feature folders ([Repository Structure](repository-structure.md#5-proposed-internal-layouts)) |
 | API access | Through one API client module that attaches the access token. Components do not call `fetch` with tokens directly. |
 | Auth logic | Only in `src/auth/`, built on the Auth0 SDK |
-| Linting and formatting | ESLint and Prettier (proposed) |
-| Testing | Framework to be selected with build tooling ([OD-13](../architecture/high-level-architecture.md#open-decisions)) |
+| Build tooling | Vite with the official `react-ts` template; npm with a committed `package-lock.json` ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)) |
+| Environment variables | Only `VITE_`-prefixed variables reach the browser. They are public by definition, so never give a secret that prefix. |
+| Linting and formatting | **oxlint**, as shipped by the Vite template, and Prettier (proposed). ESLint with `typescript-eslint` is not used while `typescript-eslint` does not support TypeScript 7 ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)); revisit when it does. |
+| Testing | Framework not yet selected. Vitest is the natural candidate with Vite. Decide when the first frontend tests are written (Phase 2). |
 
 ## 5. C# and ASP.NET Core
 
@@ -59,7 +61,8 @@ Security-specific rules are in [Secure Coding](../security/secure-coding.md) and
 | Authorization | Permission constants and policies in one `Authorization` folder; no role names in code |
 | Endpoint style | Minimal APIs or controllers. Choose **one** per API when implementation starts. |
 | Configuration | Strongly typed options classes bound from configuration; no secrets in `appsettings*.json` |
-| Testing | Unit and integration tests; an authorization matrix test suite is mandatory. Framework to be selected ([OD-13](../architecture/high-level-architecture.md#open-decisions)). |
+| Target framework | `net10.0`; SDK pinned with `global.json` ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)) |
+| Testing | Unit and integration tests; an authorization matrix test suite is mandatory. Framework not yet selected; decide when the API project is created (Phase 3). |
 
 ## 6. SQL and PostgreSQL
 

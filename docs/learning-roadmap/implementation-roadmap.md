@@ -53,7 +53,8 @@ flowchart LR
 | **Goal** | Shared understanding of architecture, concepts, and decisions before writing code |
 | **Repositories** | `securehub-documentation` |
 | **Deliverables** | This documentation set; decision register; threat model; security requirements |
-| **Decisions to resolve before Phase 1** | [OD-13](../architecture/high-level-architecture.md#open-decisions) (versions, tooling), [OD-12](../architecture/high-level-architecture.md#open-decisions) (tenant strategy), [OD-19](../architecture/high-level-architecture.md#open-decisions) (shared frontend code) |
+| **Decisions resolved before Phase 1** | Resolved 2026-11-28: [AD-10](../architecture/high-level-architecture.md#ad-10-one-auth0-development-tenant) (one development tenant, from OD-12), [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline) (versions and tooling, from OD-13), [AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications) (self-contained frontends, from OD-19) |
+| **Exit gate** | The project owner signs off on the decision update before Phase 1 starts ([M0](milestones.md#m0-documentation-baseline)) |
 
 ### Phase 1: Environment and Auth0 Tenant
 
@@ -61,7 +62,7 @@ flowchart LR
 |---|---|
 | **Goal** | Every repository can be cloned and run locally; the Auth0 dev tenant is configured |
 | **Repositories** | `securehub-infrastructure`, plus scaffolding in all repositories |
-| **Deliverables** | Docker Compose with PostgreSQL ([Docker Setup](../infrastructure/docker-setup.md)); `.env.example`, `.gitignore`, README in each repository; Auth0 dev tenant with SecureHub API registration and four SPA registrations ([Development Environment](../infrastructure/development-environment.md#5-auth0-development-tenant-planned)); secret scanning |
+| **Deliverables** | Local toolchain at the [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline) versions (patch levels re-checked before installing); Docker Compose with PostgreSQL 18 ([Docker Setup](../infrastructure/docker-setup.md)); `.env.example`, `.gitignore`, README in each repository; Auth0 dev tenant with SecureHub API registration and four SPA registrations ([Development Environment](../infrastructure/development-environment.md#5-auth0-development-tenant-planned)); secret scanning |
 | **Concepts** | Tenants, applications, APIs, connections; secrets management |
 
 ### Phase 2: First Login (HR App)
@@ -70,7 +71,7 @@ flowchart LR
 |---|---|
 | **Goal** | A user can sign in to and out of HR Management through Auth0 |
 | **Repositories** | `securehub-hr-app` |
-| **Deliverables** | Auth0 React SDK integration; protected routes; profile display from ID token claims; local logout and Auth0 logout |
+| **Deliverables** | HR app scaffolded with Vite's `react-ts` template, with versions pinned per [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline); Auth0 React SDK version chosen and pinned; protected routes; profile display from ID token claims; local logout and Auth0 logout. The app's `src/auth/` becomes the reference implementation for the other SPAs ([AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications)). |
 | **Concepts** | OIDC, Authorization Code + PKCE, ID tokens, `state`, `nonce` |
 
 ### Phase 3: Protected API
@@ -100,7 +101,7 @@ flowchart LR
 | **Goal** | Users move between HR, Project, and Finance without signing in again |
 | **Repositories** | `securehub-project-app`, `securehub-finance-app`, `securehub-api` |
 | **Deliverables** | Login in Project and Finance apps; basic project and expense-submission features; "Sign out of SecureHub"; token renewal strategy |
-| **Decisions to resolve** | [OD-06](../architecture/high-level-architecture.md#open-decisions) (token storage), [OD-07](../architecture/high-level-architecture.md#open-decisions) (lifetimes), [OD-08](../architecture/high-level-architecture.md#open-decisions) (logout) |
+| **Decisions to resolve** | [OD-06](../architecture/high-level-architecture.md#open-decisions) (token storage), [OD-07](../architecture/high-level-architecture.md#open-decisions) (lifetimes), [OD-08](../architecture/high-level-architecture.md#open-decisions) (logout); revisit [AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications) (keep copied auth code, or extract a shared package) |
 | **Concepts** | IdP session vs application session, silent authentication, single logout |
 
 ### Phase 6: Identity Admin

@@ -28,7 +28,7 @@ SecureHub currently targets **local development only**. No infrastructure has be
 | **Test / Staging** | Pre-release verification | Separate tenant | Fictitious | Not planned yet |
 | **Production** | Real use, if ever | Separate tenant | Real | Not planned |
 
-Auth0 recommends **separate tenants per environment**, so that configuration mistakes and test users never touch production ([OD-12](../architecture/high-level-architecture.md#open-decisions)).
+Auth0 recommends **separate tenants per environment**, so that configuration mistakes and test users never touch production. SecureHub currently has one development tenant ([AD-10](../architecture/high-level-architecture.md#ad-10-one-auth0-development-tenant)). When to add test and production tenants is open ([OD-12](../architecture/high-level-architecture.md#open-decisions)).
 
 ## 4. How It Works: Proposed Promotion Flow
 
@@ -119,7 +119,7 @@ Post-deployment verification (for when environments exist):
 | ID | Decision |
 |----|----------|
 | [OD-11](../architecture/high-level-architecture.md#open-decisions) | Hosting and deployment target |
-| [OD-12](../architecture/high-level-architecture.md#open-decisions) | Auth0 tenant strategy and custom domain |
+| [OD-12](../architecture/high-level-architecture.md#open-decisions) | Test and production Auth0 tenants; custom domain (the development tenant is decided: [AD-10](../architecture/high-level-architecture.md#ad-10-one-auth0-development-tenant)) |
 | [OD-18](../architecture/high-level-architecture.md#open-decisions) | CI/CD platform and quality gates |
 | [OD-09](../architecture/high-level-architecture.md#open-decisions) | Audit log storage and retention |
 

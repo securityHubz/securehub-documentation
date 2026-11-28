@@ -61,15 +61,15 @@ All features below are **planned**. None is implemented yet.
 
 | Layer | Technology | Status |
 |-------|-----------|--------|
-| Frontend | React, TypeScript | Decided |
-| Backend | ASP.NET Core Web API, C# | Decided |
-| Database | PostgreSQL | Decided |
+| Frontend | React, TypeScript, Vite; npm; Node.js 26 LTS | Decided |
+| Backend | ASP.NET Core Web API, C#; .NET 10 LTS | Decided |
+| Database | PostgreSQL 18 | Decided |
 | Identity Provider | Auth0 | Decided (initial IdP) |
 | Infrastructure | Docker, Docker Compose | Decided |
 | Development tools | Git, GitHub, VS Code, SonarQube for IDE, Postman | Decided |
 | Future experimentation | Keycloak, SAML 2.0, Identity Federation | Future phase |
 
-Some details are still open, such as runtime versions, frontend build tooling, the data access library, and the hosting target. They are tracked in the [decision register](docs/architecture/high-level-architecture.md#architecture-decision-register).
+Exact versions, verified on 2026-11-28, are recorded in [AD-11](docs/architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline). Some details are still open, such as the data access library and the hosting target. They are tracked in the [decision register](docs/architecture/high-level-architecture.md#architecture-decision-register).
 
 ## System Architecture Overview
 

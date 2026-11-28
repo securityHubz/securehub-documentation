@@ -198,12 +198,27 @@ This is the most common source of IAM bugs. SecureHub follows these rules strict
 
 ## 9. Frontend Integration (Planned)
 
-Illustrative code only. Not implemented, and subject to [OD-13](high-level-architecture.md#open-decisions) (build tooling) and [OD-19](high-level-architecture.md#open-decisions) (shared code).
+Illustrative code only, not implemented. Frontends use React, TypeScript, and Vite ([AD-11](high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)). Each SPA keeps its own copy of this setup in `src/auth/`, with the HR app's version as the reference implementation ([AD-12](high-level-architecture.md#ad-12-self-contained-frontend-applications)).
+
+```ts
+// src/config/index.ts (illustrative): Vite exposes only VITE_-prefixed variables, and all of them are public
+function required(name: string, value: string | undefined): string {
+  if (!value) throw new Error(`Missing configuration: ${name}`);
+  return value;
+}
+
+export const appConfig = {
+  auth0Domain: required("VITE_AUTH0_DOMAIN", import.meta.env.VITE_AUTH0_DOMAIN),
+  auth0ClientId: required("VITE_AUTH0_CLIENT_ID", import.meta.env.VITE_AUTH0_CLIENT_ID),
+  auth0Audience: required("VITE_AUTH0_AUDIENCE", import.meta.env.VITE_AUTH0_AUDIENCE),
+  apiBaseUrl: required("VITE_API_BASE_URL", import.meta.env.VITE_API_BASE_URL),
+};
+```
 
 ```tsx
 // main.tsx (illustrative)
 import { Auth0Provider } from "@auth0/auth0-react";
-import { appConfig } from "./config"; // reads build-time environment variables
+import { appConfig } from "./config"; // reads VITE_* build-time variables
 
 root.render(
   <Auth0Provider

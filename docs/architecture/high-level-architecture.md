@@ -161,13 +161,64 @@ This register is the **single source of truth** for architectural decisions. Oth
 | AD-02 | All applications authenticate through the centralized Identity Provider using **OpenID Connect**. | Project architectural rules |
 | AD-03 | Each frontend application has **its own Auth0 application registration**. | Project architectural rules |
 | AD-04 | APIs **independently validate access tokens** and **enforce authorization**. | Project architectural rules |
-| AD-05 | Technology stack: React + TypeScript; ASP.NET Core Web API (C#); PostgreSQL; Docker and Docker Compose. | Project technology stack |
+| AD-05 | Technology stack: React + TypeScript; ASP.NET Core Web API (C#); PostgreSQL; Docker and Docker Compose. Exact versions and tooling: [AD-11](#ad-11-runtime-and-tooling-version-baseline). | Project technology stack |
 | AD-06 | Passwords, secrets, credentials, tokens, and private keys are **never stored in GitHub**. Configuration uses environment-variable placeholders. | Project architectural rules |
 | AD-07 | Follow OAuth 2.0 and OIDC security best practice: browser apps use the **Authorization Code Flow with PKCE**. The Implicit grant and the Resource Owner Password Credentials grant are **not used**. | Project architectural rules; [RFC 9700](https://datatracker.ietf.org/doc/html/rfc9700) |
 | AD-08 | **Multi-repository** structure with seven repositories. | Repositories created |
 | AD-09 | **Keycloak, SAML 2.0, and identity federation** are future learning and integration phases. | Project architectural rules |
+| AD-10 | Start with **one Auth0 development tenant**. Test and production tenants are added later. ([Details](#ad-10-one-auth0-development-tenant)) | Resolves part of OD-12. Accepted by the project owner, 2026-11-28. |
+| AD-11 | **Runtime and tooling baseline:** .NET 10 LTS, Node.js 26 LTS with npm, PostgreSQL 18, React + TypeScript + Vite. Exact versions are recorded and verified. ([Details](#ad-11-runtime-and-tooling-version-baseline)) | Resolves OD-13. Accepted by the project owner, 2026-11-28; versions verified the same day. |
+| AD-12 | **Each frontend application is self-contained**, with no shared frontend package. Revisit in Phase 5. ([Details](#ad-12-self-contained-frontend-applications)) | Resolves OD-19. Accepted by the project owner, 2026-11-28. |
+
+### Decision Details
+
+#### AD-10: One Auth0 Development Tenant
+
+| | |
+|---|---|
+| **Context** | Auth0 recommends a separate tenant per environment ([Deployment](../infrastructure/deployment.md)). SecureHub currently has only local environments. |
+| **Decision** | Create one Auth0 **development** tenant. It holds the SecureHub API registration, the four SPA registrations, roles, permissions, and fictitious test users. No test or production tenant exists yet. |
+| **Consequences** | Every developer and every local environment uses this tenant. It must never contain real personal data or real passwords. Its domain and client IDs are configuration: they live in local `.env` files and use placeholders such as `{AUTH0_DOMAIN}` in documentation. |
+| **Still open** | When to add test and production tenants, and whether to use an Auth0 custom domain, remain open as [OD-12](#open-decisions). Both must be decided before any shared or production environment. |
+
+#### AD-11: Runtime and Tooling Version Baseline
+
+Versions were verified on **2026-11-28** against official sources: Microsoft's .NET release metadata, the Node.js release schedule and release index, the PostgreSQL versioning policy, the npm registry, Vite's official `react-ts` template, and the Docker Hub and Microsoft container registry tags.
+
+| Component | Chosen version | Support status on 2026-11-28 | How it is pinned (Phase 1) |
+|-----------|----------------|------------------------------|----------------------------|
+| .NET SDK | **10.0.404** | .NET 10 is the current **LTS**, supported until 2028-11-14. .NET 11 is a short-term (STS) release and is not used. | `global.json` with `"version": "10.0.404"` and `"rollForward": "latestFeature"` |
+| ASP.NET Core runtime | **10.0.15** | As above | `<TargetFramework>net10.0</TargetFramework>`; container images `mcr.microsoft.com/dotnet/sdk:10.0` and `mcr.microsoft.com/dotnet/aspnet:10.0` |
+| Node.js | **26.13.1** | Node.js 26 ("Lithium") is the **Active LTS** line: LTS since 2026-10-28, maintenance from 2027-10-20, end of life 2029-04-30. 26.13.1 is a security release (2026-11-10). | `.nvmrc` containing `26`; `package.json` `"engines": { "node": "^26.13.1" }` |
+| npm | **11.20.0** | The version bundled with Node.js 26.13.1 | Bundled version used; `package-lock.json` committed; `npm ci` for clean installs |
+| PostgreSQL | **18.7** | Supported until 2030-11-14 | Docker image `postgres:18.7` (`POSTGRES_IMAGE_TAG`) |
+| React and React DOM | **19.3.1** | Current release | `package.json` as scaffolded, plus the lock file |
+| Vite | **8.4.0** | Current release; requires Node.js 20.19+ or 22.12+ | As above |
+| `@vitejs/plugin-react` | **6.3.0** | Current release | As above |
+| TypeScript | **7.0.2** | Current release (the native compiler). Pinned by Vite's official `react-ts` template. | `~7.0.2`, as scaffolded |
+
+Rationale and consequences:
+
+- **PostgreSQL 18, not 19.** PostgreSQL 19.0 was released on 2026-11-19, nine days before verification. Revisit once 19 has had its first minor releases and the data access library ([OD-14](#open-decisions)) supports it. The official PostgreSQL 18 image stores data under `/var/lib/postgresql`, so the Compose volume is mounted there ([Docker Setup](../infrastructure/docker-setup.md)).
+- **TypeScript 7 limits the choice of linter.** `typescript-eslint` 8.74.0 supports TypeScript only below 6.1, so ESLint-based TypeScript linting is not available yet. The linter included in Vite's template, **oxlint**, is used instead ([Coding Standards](../development/coding-standards.md#4-typescript-and-react)). If a required tool turns out not to support TypeScript 7, the fallback is TypeScript 6.0.3, whose most recent release was on 2026-04-16.
+- **npm:** the bundled version avoids a separate install. npm 12.x exists; adopting it later is optional.
+- **Vite environment variables:** only variables prefixed `VITE_` reach browser code, so frontend `.env.example` files use that prefix ([Development Environment](../infrastructure/development-environment.md#7-configuration-and-secrets)).
+- **Auth0 React SDK:** chosen in Phase 2. The current `@auth0/auth0-react` 2.30.0 declares support for React 19.2.1 and later.
+
+**Update policy:** patch and security releases within these lines (for example .NET 10.0.x, Node.js 26.x, PostgreSQL 18.x) are applied without a new decision. Moving to a new major line (for example .NET 12, Node.js 28, PostgreSQL 19, TypeScript 8) requires updating this decision. Check for newer patch releases immediately before installing.
+
+#### AD-12: Self-Contained Frontend Applications
+
+| | |
+|---|---|
+| **Context** | All four SPAs need the same Auth0 setup, protected routes, and token-attaching API client. With separate repositories ([AD-08](#decided)), a shared package would need its own repository or a package registry, plus versioning and release work. |
+| **Decision** | Each SPA is **self-contained**. Its Auth0 setup lives in its own `src/auth/` and its API client in `src/api/`. There is no shared frontend package. |
+| **Consequences** | Authentication code is duplicated across the four SPAs, which risks inconsistent security behaviour. To limit drift, the HR app's `src/auth/` from Phase 2 is the **reference implementation** that the other SPAs copy, and the pattern is documented in [Authentication Architecture](authentication-architecture.md#9-frontend-integration-planned). |
+| **Revisit** | **Phase 5**, when the Project and Finance apps add sign-in ([Implementation Roadmap](../learning-roadmap/implementation-roadmap.md#phase-5-sso-across-applications)). The options then are to keep the copies or to extract a shared package. Extracting one would also require deciding where it is published, alongside [OD-18](#open-decisions). |
 
 ### Open Decisions
+
+OD-13 and OD-19 were resolved on 2026-11-28 ([AD-11](#ad-11-runtime-and-tooling-version-baseline), [AD-12](#ad-12-self-contained-frontend-applications)), and their IDs are not reused. OD-12 was narrowed: the development tenant is decided ([AD-10](#ad-10-one-auth0-development-tenant)).
 
 | ID | Question | Options | Current recommendation | Affects |
 |----|----------|---------|------------------------|---------|
@@ -182,14 +233,12 @@ This register is the **single source of truth** for architectural decisions. Oth
 | OD-09 | Audit log storage and retention | (a) PostgreSQL `audit` schema. (b) External log platform. (c) Both. Also how Auth0 logs are exported, and retention periods. | (a) to start, with an append-only design | Audit logging, database |
 | OD-10 | MFA policy | Factors (TOTP, WebAuthn, push, SMS). Scope (all users, admins only, step-up for sensitive actions). How the API verifies MFA was performed. | MFA for all admin roles; step-up for expense approval; prefer phishing-resistant factors (WebAuthn). Factor availability depends on Auth0 plan. | MFA, Finance, Identity Admin |
 | OD-11 | Hosting and deployment target | Not yet considered beyond local Docker Compose | Defer until core flows work locally | Deployment, CI/CD |
-| OD-12 | Auth0 tenant strategy | Tenant per environment (dev / test / prod); Auth0 custom domain | Separate tenants per environment. Decide on a custom domain before production. | Configuration, SSO, silent auth |
-| OD-13 | Runtime versions and tooling | .NET version, Node.js version, PostgreSQL major version, frontend build tool, package manager | Use currently supported LTS releases (for example the current .NET LTS and Node.js LTS) and a supported PostgreSQL major version. Pin versions in each repository. | All repositories |
+| OD-12 | Additional Auth0 tenants and custom domain | When to add test and production tenants; whether to use an Auth0 custom domain. The development tenant is decided ([AD-10](#ad-10-one-auth0-development-tenant)). | Separate tenant per environment. Decide both before any shared or production environment. A custom domain on the same site as the apps also keeps iframe-based silent authentication working (OD-06). | Deployment, SSO, silent auth |
 | OD-14 | Data access technology | (a) Entity Framework Core with the Npgsql provider. (b) Dapper. (c) Both. Also the migration tool. | Undecided | API, database |
 | OD-15 | ABAC implementation | (a) ASP.NET Core resource-based authorization handlers. (b) External policy engine (for example Open Policy Agent). | (a) first; (b) as an optional learning extension | ABAC |
 | OD-16 | Identity source of truth and provisioning | (a) Identity Admin creates identities. (b) HR-driven provisioning, where a new employee record triggers identity creation. (c) Future SCIM-based provisioning. | Start with (a); explore (b) as a joiner/mover/leaver learning exercise | Identity management |
 | OD-17 | Repository license | To be selected | Undecided | All repositories |
 | OD-18 | CI/CD and quality gates | CI platform (for example GitHub Actions), static analysis server (SonarQube Server or SonarQube Cloud), ADR location | Undecided. SonarQube for IDE is already part of the toolset. | All repositories |
-| OD-19 | Shared frontend code | (a) Shared auth/UI package used by all four SPAs. (b) Each SPA self-contained. | Undecided. Duplication of auth setup across four SPAs is a maintenance and consistency risk. | Frontend repositories |
 
 ## 9. Security Considerations
 

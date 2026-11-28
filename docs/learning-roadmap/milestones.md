@@ -44,12 +44,14 @@ Status values: **Not started**, **In progress**, **Done** (all criteria pass), *
 - [x] Documentation structure created as specified, with navigation between documents.
 - [x] All Mermaid diagrams pass syntax validation; embedded copies match canonical `.mmd` files.
 - [x] All relative links and anchors resolve.
-- [ ] Documentation reviewed by the project owner.
+- [x] Documentation reviewed by the project owner (2026-11-28).
 - [x] GitHub organization name confirmed: `securityHubz`.
-- [ ] Decisions needed for Phase 1 resolved: [OD-12](../architecture/high-level-architecture.md#open-decisions), [OD-13](../architecture/high-level-architecture.md#open-decisions), [OD-19](../architecture/high-level-architecture.md#open-decisions).
+- [x] Decisions needed for Phase 1 resolved (2026-11-28): [AD-10](../architecture/high-level-architecture.md#ad-10-one-auth0-development-tenant) (from OD-12), [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline) (from OD-13), [AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications) (from OD-19).
+- [ ] Project owner signs off on the decision update (AD-10 to AD-12 and the affected documents). Phase 1 does not start before this.
 
 ### M1: Environment Ready
 
+- [ ] Local toolchain matches the [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline) baseline (`dotnet --version`, `node --version`, `npm --version`), after re-checking for newer patch releases.
 - [ ] ENV-01 to ENV-05 pass ([Development Environment](../infrastructure/development-environment.md#11-testing-scenarios)).
 - [ ] DOCK-01 to DOCK-03 and DOCK-07 pass ([Docker Setup](../infrastructure/docker-setup.md#9-testing-scenarios)).
 - [ ] Auth0 dev tenant has the SecureHub API and four SPA registrations; ARCH-04 passes.
@@ -84,6 +86,7 @@ Status values: **Not started**, **In progress**, **Done** (all criteria pass), *
 - [ ] TOK-01 to TOK-05 pass ([Token Management](../authentication/token-management.md#11-testing-scenarios)).
 - [ ] SLO-01 to SLO-05 pass; SLO-04 behaviour recorded ([Single Logout](../sso/single-logout.md#8-testing-scenarios)).
 - [ ] OD-06, OD-07, OD-08 resolved.
+- [ ] [AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications) revisited: keep copied auth code or extract a shared package, with the outcome recorded in the decision register.
 
 ### M6: Identity Administration
 

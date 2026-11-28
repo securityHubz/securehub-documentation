@@ -65,9 +65,9 @@ There are **no source-code dependencies** between repositories. Integration happ
 
 ## 5. Proposed Internal Layouts
 
-Layouts are proposals to be confirmed in Phase 1 of the [Implementation Roadmap](../learning-roadmap/implementation-roadmap.md). Build tooling ([OD-13](../architecture/high-level-architecture.md#open-decisions)) may change top-level files.
+Layouts are proposals to be confirmed in Phase 1 of the [Implementation Roadmap](../learning-roadmap/implementation-roadmap.md). Frontends are scaffolded with Vite's `react-ts` template ([AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline)), which supplies the top-level build files. The exact set depends on the template version.
 
-### Frontend repositories (all four)
+### Frontend repositories (all four, each self-contained per [AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications))
 
 ```text
 securehub-hr-app/
@@ -76,8 +76,15 @@ securehub-hr-app/
 │   ├── api/           # Single API client that attaches the Bearer token
 │   ├── features/      # Feature modules (for example employees, departments)
 │   ├── components/    # Shared UI components
-│   └── config/        # Reads environment configuration (no secrets)
+│   ├── config/        # Reads VITE_* environment variables (no secrets)
+│   └── main.tsx       # Entry point (from the Vite template)
 ├── public/
+├── index.html         # Vite entry HTML (from the template)
+├── vite.config.ts     # Vite configuration (from the template)
+├── tsconfig*.json     # TypeScript configuration (from the template)
+├── package.json
+├── package-lock.json  # Committed; installs use npm ci
+├── .nvmrc             # Node.js major version (26)
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -128,7 +135,7 @@ See [README › Repository Structure](../../README.md#repository-structure).
 | Same branching and commit conventions | [Branching Strategy](branching-strategy.md) |
 | Independent versioning | Semantic Versioning per repository |
 | Documentation updates with features | A feature that changes architecture or security behaviour updates this repository in the same phase |
-| Shared frontend code | Open ([OD-19](../architecture/high-level-architecture.md#open-decisions)): a shared package vs self-contained SPAs |
+| Shared frontend code | None. Each SPA is self-contained, and the HR app's `src/auth/` is the reference that the others copy. Revisit in Phase 5 ([AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications)). |
 
 ## 7. Security Considerations
 
