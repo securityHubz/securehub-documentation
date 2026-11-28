@@ -45,7 +45,7 @@ Status values: **Not started**, **In progress**, **Done** (all criteria pass), *
 - [x] All Mermaid diagrams pass syntax validation; embedded copies match canonical `.mmd` files.
 - [x] All relative links and anchors resolve.
 - [ ] Documentation reviewed by the project owner.
-- [ ] GitHub organization name confirmed (repository remotes use `securityHubz`; project brief says `SecureHubz`).
+- [x] GitHub organization name confirmed: `securityHubz`.
 - [ ] Decisions needed for Phase 1 resolved: [OD-12](../architecture/high-level-architecture.md#open-decisions), [OD-13](../architecture/high-level-architecture.md#open-decisions), [OD-19](../architecture/high-level-architecture.md#open-decisions).
 
 ### M1: Environment Ready
