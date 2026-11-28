@@ -1,0 +1,60 @@
+%% SecureHub - Container Architecture (C4 Level 2 style)
+%% Status: Planned architecture - not implemented
+%% API topology (single API vs one API per domain) is open decision OD-02.
+%% Canonical source. Inline copies: docs/architecture/high-level-architecture.md
+flowchart LR
+    USER(["User<br/>Web browser"])
+
+    subgraph Browser["Browser - public clients, one Auth0 application registration each"]
+        direction TB
+        IDA["Identity Admin<br/>React + TypeScript SPA"]
+        HR["HR Management<br/>React + TypeScript SPA"]
+        PM["Project Management<br/>React + TypeScript SPA"]
+        FIN["Finance Management<br/>React + TypeScript SPA"]
+    end
+
+    subgraph Auth0["Auth0 Tenant - centralized Identity Provider"]
+        direction TB
+        UL["Universal Login<br/>Credentials and MFA prompts"]
+        AS["Authorization Server / OpenID Provider<br/>/authorize, /oauth/token, /userinfo"]
+        JWKS["JWKS endpoint<br/>Public signing keys"]
+        MGMT["Management API<br/>Users, roles, permissions"]
+        LOGS["Tenant Logs<br/>Authentication events"]
+    end
+
+    subgraph Docker["Docker Compose environment - securehub-infrastructure"]
+        direction TB
+        API["SecureHub API<br/>ASP.NET Core Web API<br/>Resource Server"]
+        DB[("PostgreSQL<br/>Business data and audit events")]
+    end
+
+    USER --> IDA
+    USER --> HR
+    USER --> PM
+    USER --> FIN
+
+    IDA -->|"OIDC Authorization Code + PKCE"| AS
+    HR -->|"OIDC Authorization Code + PKCE"| AS
+    PM -->|"OIDC Authorization Code + PKCE"| AS
+    FIN -->|"OIDC Authorization Code + PKCE"| AS
+    AS --- UL
+
+    IDA -->|"HTTPS + Bearer access token"| API
+    HR -->|"HTTPS + Bearer access token"| API
+    PM -->|"HTTPS + Bearer access token"| API
+    FIN -->|"HTTPS + Bearer access token"| API
+
+    API -->|"Fetches signing keys, cached"| JWKS
+    API -.->|"Proposed: Client Credentials grant<br/>Machine-to-Machine application"| MGMT
+    API -->|"SQL over TLS<br/>least-privilege DB role"| DB
+    LOGS -.->|"Proposed: log export or stream"| API
+
+    classDef spa fill:#dbeafe,stroke:#1e40af,color:#1e3a8a
+    classDef idp fill:#fef3c7,stroke:#b45309,color:#78350f
+    classDef backend fill:#dcfce7,stroke:#15803d,color:#14532d
+    classDef user fill:#f3f4f6,stroke:#4b5563,color:#111827
+
+    class IDA,HR,PM,FIN spa
+    class UL,AS,JWKS,MGMT,LOGS idp
+    class API,DB backend
+    class USER user

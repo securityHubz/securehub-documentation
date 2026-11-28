@@ -1,0 +1,52 @@
+%% SecureHub - Single Sign-On across HR, Project and Finance applications (OIDC)
+%% Status: Planned - not implemented
+%% Canonical source. Inline copies: docs/architecture/sso-architecture.md
+sequenceDiagram
+    autonumber
+    actor User
+    participant HR as HR Management SPA
+    participant PM as Project Management SPA
+    participant FIN as Finance Management SPA
+    participant Auth0 as Auth0 (IdP)
+
+    rect rgb(239, 246, 255)
+    Note over User,Auth0: First login - no application session and no Auth0 session
+    User->>HR: Opens HR Management
+    HR->>Auth0: Redirect to /authorize (client_id = HR app, PKCE)
+    Auth0->>User: Universal Login page
+    User->>Auth0: Credentials (and MFA, if required)
+    Note over Auth0: Creates Auth0 IdP session<br/>(session cookie on the Auth0 domain)
+    Auth0->>HR: Redirect with authorization code
+    HR->>Auth0: POST /oauth/token (code + code_verifier)
+    Auth0->>HR: ID token (aud = HR client_id) and access token
+    Note over HR: HR application session established
+    end
+
+    rect rgb(240, 253, 244)
+    Note over User,Auth0: SSO - Auth0 session exists, Project app has no application session
+    User->>PM: Opens Project Management
+    PM->>Auth0: Redirect to /authorize (client_id = Project app, PKCE)
+    Note over Auth0: Valid IdP session found.<br/>No credential prompt.
+    Auth0->>PM: Redirect with authorization code
+    PM->>Auth0: POST /oauth/token (code + code_verifier)
+    Auth0->>PM: ID token (aud = Project client_id) and access token
+    Note over PM: Project application session established
+    end
+
+    rect rgb(254, 252, 232)
+    Note over User,Auth0: SSO - same pattern for Finance Management
+    User->>FIN: Opens Finance Management
+    FIN->>Auth0: Redirect to /authorize (client_id = Finance app, PKCE)
+    alt Policy requires step-up MFA for Finance (proposed, OD-10)
+        Auth0->>User: MFA challenge only, no password prompt
+        User->>Auth0: Second factor
+    else No additional requirement
+        Note over Auth0: Valid IdP session found. No prompt.
+    end
+    Auth0->>FIN: Redirect with authorization code
+    FIN->>Auth0: POST /oauth/token (code + code_verifier)
+    Auth0->>FIN: ID token (aud = Finance client_id) and access token
+    Note over FIN: Finance application session established
+    end
+
+    Note over HR,FIN: One Auth0 session, three separate application sessions,<br/>three separate token sets. Tokens are never shared between apps.

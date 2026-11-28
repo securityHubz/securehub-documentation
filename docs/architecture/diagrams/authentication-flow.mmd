@@ -1,0 +1,41 @@
+%% SecureHub - OpenID Connect login using OAuth 2.0 Authorization Code Flow with PKCE
+%% Status: Planned - not implemented
+%% Example client: HR Management SPA. All four SPAs follow the same flow with their own client_id.
+%% Canonical source. Inline copies: docs/architecture/authentication-architecture.md
+sequenceDiagram
+    autonumber
+    actor User
+    participant SPA as HR Management SPA<br/>(public client)
+    participant Auth0 as Auth0<br/>(Authorization Server / OpenID Provider)
+    participant API as SecureHub API<br/>(Resource Server)
+
+    User->>SPA: Clicks "Log in"
+    Note over SPA: Auth0 SDK generates:<br/>code_verifier (high-entropy random string)<br/>code_challenge = BASE64URL(SHA256(code_verifier))<br/>state and nonce (random values)
+    SPA->>Auth0: Browser redirect to GET /authorize<br/>response_type=code, client_id, redirect_uri,<br/>scope=openid profile email, audience,<br/>state, nonce, code_challenge, code_challenge_method=S256
+
+    alt No Auth0 session exists
+        Auth0->>User: Universal Login page
+        User->>Auth0: Credentials (and MFA, if required by policy)
+        Note over Auth0: Auth0 creates its own IdP session cookie<br/>(enables SSO for other SecureHub apps)
+    else Auth0 session already exists
+        Note over Auth0: No credential prompt (SSO)
+    end
+
+    Auth0->>SPA: Browser redirect to redirect_uri with code and state
+    Note over SPA: SDK verifies returned state matches stored state (CSRF protection)
+
+    SPA->>Auth0: POST /oauth/token<br/>grant_type=authorization_code, code,<br/>code_verifier, client_id, redirect_uri
+    Note over Auth0: Verifies BASE64URL(SHA256(code_verifier)) equals code_challenge,<br/>and that code, client_id and redirect_uri match
+    Auth0->>SPA: id_token (JWT, audience = client_id)<br/>access_token (JWT, audience = SecureHub API)<br/>refresh_token (only if offline_access requested and allowed)
+
+    Note over SPA: SDK validates ID token claims: iss, aud, exp, iat, nonce.<br/>ID token establishes WHO the user is (authentication).<br/>Access token is treated as opaque by the SPA.
+
+    SPA->>API: GET /api/v1/hr/employees<br/>Authorization: Bearer access_token
+    Note over API: Validates access token independently:<br/>signature (JWKS), iss, aud, exp, alg.<br/>Then enforces authorization policy (permissions).
+    alt Token valid and permission granted
+        API->>SPA: 200 OK + data
+    else Token missing, invalid or expired
+        API->>SPA: 401 Unauthorized
+    else Token valid but permission missing
+        API->>SPA: 403 Forbidden
+    end

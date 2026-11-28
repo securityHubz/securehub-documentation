@@ -1,0 +1,43 @@
+%% SecureHub - System Context (C4 Level 1 style)
+%% Status: Planned architecture - not implemented
+%% Canonical source. Inline copies: docs/architecture/system-overview.md
+flowchart TB
+    subgraph People["People (planned personas)"]
+        direction LR
+        EMP["Employee<br/>Uses HR, Project and Finance apps"]
+        MGR["Business Manager<br/>HR, Project or Finance manager"]
+        ADM["Identity Administrator<br/>Manages users, roles and app access"]
+        AUD["Security Auditor<br/>Reviews security and audit logs"]
+    end
+
+    subgraph SecureHub["SecureHub Platform (planned)"]
+        SH["SecureHub<br/>Identity Admin, HR, Project and Finance<br/>applications plus the SecureHub API"]
+    end
+
+    AUTH0["Auth0 Tenant<br/>Centralized Identity Provider<br/>OAuth 2.0 Authorization Server and OpenID Provider"]
+
+    subgraph Future["Future learning phases"]
+        direction LR
+        KC["Keycloak<br/>Experimental IdP"]
+        SAMLIDP["External SAML 2.0 IdP<br/>Enterprise federation"]
+    end
+
+    EMP -->|"Uses business applications"| SH
+    MGR -->|"Manages employees, projects, budgets"| SH
+    ADM -->|"Administers identities and access"| SH
+    AUD -->|"Reviews audit events"| SH
+
+    EMP -.->|"Authenticates at Universal Login"| AUTH0
+    SH -->|"Delegates authentication via OIDC<br/>Validates access tokens via JWKS"| AUTH0
+    AUTH0 -.->|"Future: federated login<br/>OIDC or SAML 2.0"| KC
+    AUTH0 -.->|"Future: enterprise connection<br/>SAML 2.0"| SAMLIDP
+
+    classDef person fill:#dbeafe,stroke:#1e40af,color:#1e3a8a
+    classDef system fill:#1e40af,stroke:#1e3a8a,color:#ffffff
+    classDef external fill:#f3f4f6,stroke:#4b5563,color:#111827
+    classDef future fill:#ffffff,stroke:#9ca3af,color:#4b5563,stroke-dasharray: 5 5
+
+    class EMP,MGR,ADM,AUD person
+    class SH system
+    class AUTH0 external
+    class KC,SAMLIDP future
