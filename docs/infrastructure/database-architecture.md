@@ -170,7 +170,18 @@ ALTER DEFAULT PRIVILEGES FOR ROLE securehub_migrator IN SCHEMA identity, hr, pro
 -- Audit: append-only for the API (no UPDATE, no DELETE)
 ALTER DEFAULT PRIVILEGES FOR ROLE securehub_migrator IN SCHEMA audit
     GRANT SELECT, INSERT ON TABLES TO securehub_api;
+
+-- Read-only: SELECT on domain schemas; no audit access
+GRANT USAGE ON SCHEMA identity, hr, projects, finance TO securehub_readonly;
+ALTER DEFAULT PRIVILEGES FOR ROLE securehub_migrator IN SCHEMA identity, hr, projects, finance
+    GRANT SELECT ON TABLES TO securehub_readonly;
 ```
+
+Phase 1 implements this as `postgres/init/01-roles.sql` in `securehub-infrastructure`. It was tested against PostgreSQL 18.7:
+- The API role cannot create tables (DB-02).
+- The API role cannot update or delete audit rows (DB-01).
+- The API role can insert into an identity column without a sequence grant.
+- The read-only role cannot read `audit`.
 
 ## 7. Audit Table Design
 

@@ -87,7 +87,7 @@ Setup checklist (performed in the Auth0 dashboard; configuration as code is a fu
 | Project Management | `http://localhost:3002` |
 | Finance Management | `http://localhost:3003` |
 | SecureHub API | `http://localhost:5080` |
-| PostgreSQL | `localhost:5432` (bound to `127.0.0.1` only) |
+| PostgreSQL | `localhost:5432` (bound to `127.0.0.1` only). The host port is configurable with `POSTGRES_HOST_PORT` if a local PostgreSQL already uses 5432. |
 
 Auth0 accepts `http://localhost` callback URLs for development. Every other environment must use HTTPS.
 
@@ -111,6 +111,8 @@ Port **5000 is deliberately avoided**: on macOS 12 and later the AirPlay Receive
 # PostgreSQL version from AD-11 (decision register)
 POSTGRES_IMAGE_TAG=18.7
 POSTGRES_DB=securehub
+# Host port on 127.0.0.1; change it (for example to 5433) if a local PostgreSQL already uses 5432
+POSTGRES_HOST_PORT=5432
 POSTGRES_USER=
 POSTGRES_PASSWORD=
 # Must match the role created by the PostgreSQL init scripts (Database Architecture, section 6)

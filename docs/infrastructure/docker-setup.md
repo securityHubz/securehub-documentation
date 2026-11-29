@@ -4,7 +4,7 @@
 
 | Document status | Implementation status | Last reviewed |
 |-----------------|-----------------------|---------------|
-| Draft | Planned, not implemented. No Compose file exists yet in `securehub-infrastructure`. | 2026-11-28 |
+| Draft | Phase 1: the `postgres` service is written and tested in `securehub-infrastructure` (under review). The `api` service is planned for Phase 3. | 2026-11-29 |
 
 ---
 
@@ -62,6 +62,8 @@ flowchart LR
 
 ## 5. Illustrative Compose File (Proposed)
 
+This is the target design once the API exists. **Phase 1 implements only the `postgres` service.** The `api` service is added in Phase 3, because Compose refuses to load the whole project while its `env_file` (`../securehub-api/.env`) is missing.
+
 ```yaml
 # securehub-infrastructure/docker-compose.yml (illustrative, proposed)
 # ${...} values come from this repository's .env (git-ignored). See .env.example.
@@ -79,17 +81,18 @@ services:
       API_DB_USER: ${API_DB_USER:?Set API_DB_USER in .env}
       API_DB_PASSWORD: ${API_DB_PASSWORD:?Set API_DB_PASSWORD in .env}
     ports:
-      - "127.0.0.1:5432:5432"          # localhost only, not exposed to the network
+      - "127.0.0.1:${POSTGRES_HOST_PORT:?Set POSTGRES_HOST_PORT in .env}:5432"   # localhost only; host port configurable
     volumes:
       # PostgreSQL 18+ images keep data under /var/lib/postgresql (PGDATA=/var/lib/postgresql/18/docker).
       # A volume at the old /var/lib/postgresql/data path makes the 18+ image refuse to start.
       - postgres-data:/var/lib/postgresql
       - ./postgres/init:/docker-entrypoint-initdb.d:ro   # creates least-privilege roles (no secrets in scripts)
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 30s
     networks: [backend]
 
   api:
@@ -122,6 +125,8 @@ Design notes:
 | `${VAR:?message}` | Compose refuses to start if a required variable is missing, so there are no silent defaults and no default passwords |
 | Ports bound to `127.0.0.1` | Database and API are not reachable from other machines on the network |
 | `$${POSTGRES_USER}` in the healthcheck | `$$` defers expansion to the container, which already has the variable |
+| `pg_isready -h 127.0.0.1` in the healthcheck | During first-start initialization, the image runs a temporary server on the Unix socket only. Checking TCP keeps the service unhealthy until the init scripts have finished, so `depends_on: service_healthy` never starts the API against a half-initialized database. |
+| Configurable host port (`POSTGRES_HOST_PORT`, default `5432` in `.env.example`) | A locally installed PostgreSQL often already listens on 5432. Developers change the host port in `.env` instead of editing the Compose file. Inside the Docker network the port is always 5432. |
 | Separate `API_DB_USER` | The API connects with a least-privilege role, not the PostgreSQL superuser ([Database Architecture](database-architecture.md#6-database-roles-proposed)) |
 | `API_DB_USER` and `API_DB_PASSWORD` passed to **both** services | The `postgres` init scripts need them to set the API role's password; the `api` service needs them in its connection string. Both read the same `.env` values, so they cannot drift apart. |
 | Init scripts mounted read-only | Role and schema setup are reproducible. Scripts read passwords from the container environment, never contain them (example below). |
