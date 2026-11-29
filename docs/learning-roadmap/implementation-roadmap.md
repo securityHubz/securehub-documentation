@@ -38,15 +38,17 @@ flowchart LR
     P9 --> P10["P10<br/>Keycloak"]
     P10 --> P11["P11<br/>SAML and<br/>federation"]
 
+    classDef done fill:#dcfce7,stroke:#15803d,color:#14532d
     classDef active fill:#dbeafe,stroke:#1e40af,color:#1e3a8a
     classDef future stroke-dasharray: 5 5
-    class P0 active
+    class P0 done
+    class P1 active
     class P10,P11 future
 ```
 
 ## 4. Phases
 
-### Phase 0: Documentation and Design (in progress)
+### Phase 0: Documentation and Design (done)
 
 | | |
 |---|---|
@@ -56,7 +58,7 @@ flowchart LR
 | **Decisions resolved before Phase 1** | Resolved 2026-11-28: [AD-10](../architecture/high-level-architecture.md#ad-10-one-auth0-development-tenant) (one development tenant, from OD-12), [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline) (versions and tooling, from OD-13), [AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications) (self-contained frontends, from OD-19) |
 | **Exit gate** | The project owner signs off on the decision update before Phase 1 starts ([M0](milestones.md#m0-documentation-baseline)) |
 
-### Phase 1: Environment and Auth0 Tenant
+### Phase 1: Environment and Auth0 Tenant (in progress)
 
 | | |
 |---|---|

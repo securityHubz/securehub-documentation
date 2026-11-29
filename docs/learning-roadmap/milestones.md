@@ -4,7 +4,7 @@
 
 | Document status | Implementation status | Last reviewed |
 |-----------------|-----------------------|---------------|
-| Living document | M0 in progress; M1 to M11 not started | 2026-11-28 |
+| Living document | M0 done; M1 in progress; M2 to M11 not started | 2026-11-29 |
 
 ---
 
@@ -22,8 +22,8 @@ Each milestone marks the completion of one [Implementation Roadmap](implementati
 
 | Milestone | Phase | Status |
 |-----------|-------|--------|
-| [M0](#m0-documentation-baseline) | Documentation and design | **In progress** |
-| [M1](#m1-environment-ready) | Environment and Auth0 tenant | Not started |
+| [M0](#m0-documentation-baseline) | Documentation and design | **Done** (2026-11-29) |
+| [M1](#m1-environment-ready) | Environment and Auth0 tenant | **In progress** |
 | [M2](#m2-first-login) | First login (HR app) | Not started |
 | [M3](#m3-protected-api) | Protected API | Not started |
 | [M4](#m4-rbac-enforced) | RBAC | Not started |
@@ -47,7 +47,7 @@ Status values: **Not started**, **In progress**, **Done** (all criteria pass), *
 - [x] Documentation reviewed by the project owner (2026-11-28).
 - [x] GitHub organization name confirmed: `securityHubz`.
 - [x] Decisions needed for Phase 1 resolved (2026-11-28): [AD-10](../architecture/high-level-architecture.md#ad-10-one-auth0-development-tenant) (from OD-12), [AD-11](../architecture/high-level-architecture.md#ad-11-runtime-and-tooling-version-baseline) (from OD-13), [AD-12](../architecture/high-level-architecture.md#ad-12-self-contained-frontend-applications) (from OD-19).
-- [ ] Project owner signs off on the decision update (AD-10 to AD-12 and the affected documents). Phase 1 does not start before this.
+- [x] Project owner signs off on the decision update (AD-10 to AD-12 and the affected documents). Phase 1 does not start before this. Signed off 2026-11-29.
 
 ### M1: Environment Ready
 
